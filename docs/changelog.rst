@@ -5,8 +5,8 @@ Changelog
 
 All notable changes to Evolver will be documented in this file.
 
-3.0-SNAPSHOT
-------------
+3.0 (2026-12-03)
+----------------
 
 Changed
 ~~~~~~~
