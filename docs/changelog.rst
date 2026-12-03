@@ -11,7 +11,13 @@ All notable changes to Evolver will be documented in this file.
 Changed
 ~~~~~~~
 
-- (nothing yet)
+- Evolver depends on jMetal 8.0.1, whose ``RE41`` (car side impact) has continuous variables, as in
+  the reference implementation of the RE suite. Before, it rounded its seven variables, so the
+  problem became discrete and its reference front could not be reached: every population-based
+  algorithm ended in the same front (IGD+ 0.249 with any seed). The results on ``RE41``, in training
+  and in validation, are not comparable with those obtained with earlier versions of Evolver. The
+  other changes of jMetal 8.0 (dynamic algorithms and problems, the FDA problems, the ``k`` of
+  ``SPEA2Builder``) do not affect Evolver's algorithms or problems
 
 2.7 (2026-11-23)
 ----------------
