@@ -20,6 +20,9 @@
 
 Full documentation is available at [evolver.readthedocs.io](https://evolver.readthedocs.io).
 
+**Current release: 3.0** (December 2026), available on Maven Central as
+`org.uma.jmetal:Evolver:3.0`. The development version in this repository is 3.1-SNAPSHOT.
+
 Evolver is **research software for multi-objective meta-optimization**. It is a Java framework that
 formulates the automatic configuration of multi-objective metaheuristics as a multi-objective
 optimization problem and solves it using the same class of algorithms — a *meta-optimization*
@@ -91,7 +94,7 @@ Configurable parameters per algorithm and encoding, shown as **total (top-level)
 The figure is the number of configurable parameters (flattened, including conditional
 sub-parameters — i.e. the search-space dimensionality); the value in parentheses is the number of
 top-level parameters. `—` means the encoding is not available. Counts are derived from the YAML
-parameter spaces in [`src/main/resources/parameterSpaces/`](src/main/resources/parameterSpaces/) (as of version 2.7): `python
+parameter spaces in [`src/main/resources/parameterSpaces/`](src/main/resources/parameterSpaces/) (as of version 3.0): `python
 scripts/plot_parameter_space.py <space>.yaml --stats` gives them for any space.
 
 ### Meta-level algorithms
@@ -130,6 +133,16 @@ minutes. To just build the JAR with all its dependencies (in `target/`), skip th
 
 ```bash
 mvn -DskipTests package
+```
+
+To use Evolver as a library in a Maven project instead, add the dependency:
+
+```xml
+<dependency>
+  <groupId>org.uma.jmetal</groupId>
+  <artifactId>Evolver</artifactId>
+  <version>3.0</version>
+</dependency>
 ```
 
 ## Build and test
