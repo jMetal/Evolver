@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import java.util.function.DoublePredicate;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.uma.evolver.algorithm.nsgaii.DoubleNSGAII;
@@ -15,6 +16,7 @@ import org.uma.evolver.util.HypervolumeMinus;
 import org.uma.jmetal.problem.multiobjective.zdt.ZDT1;
 import org.uma.jmetal.qualityindicator.impl.Epsilon;
 import org.uma.jmetal.solution.doublesolution.DoubleSolution;
+import org.uma.jmetal.util.pseudorandom.JMetalRandom;
 
 /**
  * The evaluation of a configuration when the base-level algorithm returns solutions with infinite
@@ -63,6 +65,15 @@ class MetaOptimizationProblemNonFiniteObjectivesTest {
             new FixedEvaluationsStrategy(List.of(10000)),
             1);
     return problem.evaluateConfiguration(DEFAULT_NSGAII.split(" "));
+  }
+
+  // The outcome depends on the run: a solution with an infinite second objective and a small first
+  // one is not dominated by the finite ones, so in some runs (about a quarter of the seeds) the
+  // final population keeps none of the finite solutions. A fixed seed makes the tests independent of
+  // the random state left by the tests run before them.
+  @BeforeEach
+  void setSeed() {
+    JMetalRandom.getInstance().setSeed(1);
   }
 
   @Test
