@@ -3,7 +3,9 @@ package org.uma.evolver.algorithm.rvea;
 import java.util.List;
 import org.uma.evolver.algorithm.BaseLevelAlgorithm;
 import org.uma.evolver.parameter.ParameterSpace;
+import org.uma.evolver.parameter.catalogue.mutationparameter.DoubleMutationParameter;
 import org.uma.evolver.parameter.catalogue.mutationparameter.MutationParameter;
+import org.uma.jmetal.component.algorithm.EvolutionaryAlgorithm;
 import org.uma.jmetal.problem.Problem;
 import org.uma.jmetal.solution.doublesolution.DoubleSolution;
 import org.uma.jmetal.util.errorchecking.Check;
@@ -98,5 +100,12 @@ public class DoubleRVEA extends BaseRVEA<DoubleSolution> {
             maximumNumberOfEvaluations,
             weightVectorFilesDirectory,
             parameterSpace.createInstance());
+  }
+
+  /** Builds the algorithm, whose non-uniform mutation, if selected, follows its progress. */
+  @Override
+  public EvolutionaryAlgorithm<DoubleSolution> build() {
+    return DoubleMutationParameter.followProgress(
+        parameterSpace, super.build(), maximumNumberOfEvaluations);
   }
 }

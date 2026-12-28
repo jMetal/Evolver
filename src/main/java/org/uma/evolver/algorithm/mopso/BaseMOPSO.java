@@ -16,6 +16,7 @@ import org.uma.evolver.parameter.catalogue.PositionUpdateParameter;
 import org.uma.evolver.parameter.catalogue.VelocityInitializationParameter;
 import org.uma.evolver.parameter.catalogue.VelocityUpdateParameter;
 import org.uma.evolver.parameter.catalogue.createinitialsolutionsparameter.CreateInitialSolutionsParameter;
+import org.uma.evolver.parameter.catalogue.mutationparameter.DoubleMutationParameter;
 import org.uma.evolver.parameter.catalogue.mutationparameter.MutationParameter;
 import org.uma.evolver.parameter.type.IntegerParameter;
 import org.uma.jmetal.component.algorithm.ParticleSwarmOptimizationAlgorithm;
@@ -240,7 +241,8 @@ public class BaseMOPSO implements BaseLevelAlgorithm<DoubleSolution> {
     if (usingConstraintHandling()) {
       progress.bind(() -> termination, algorithm::attributes);
     }
-    return algorithm;
+    return DoubleMutationParameter.followProgress(
+        parameterSpace, algorithm, maximumNumberOfEvaluations);
   }
 
   /**

@@ -2,7 +2,9 @@ package org.uma.evolver.algorithm.nsgaii;
 
 import org.uma.evolver.algorithm.BaseLevelAlgorithm;
 import org.uma.evolver.parameter.ParameterSpace;
+import org.uma.evolver.parameter.catalogue.mutationparameter.DoubleMutationParameter;
 import org.uma.evolver.parameter.catalogue.mutationparameter.MutationParameter;
+import org.uma.jmetal.component.algorithm.EvolutionaryAlgorithm;
 import org.uma.jmetal.problem.Problem;
 import org.uma.jmetal.solution.doublesolution.DoubleSolution;
 import org.uma.jmetal.util.errorchecking.Check;
@@ -133,5 +135,12 @@ public class DoubleNSGAII extends BaseNSGAII<DoubleSolution> {
       mutationParameter.addNonConfigurableSubParameter(
               "maxIterations", maximumNumberOfEvaluations / populationSize);
     }
+  }
+
+  /** Builds the algorithm, whose non-uniform mutation, if selected, follows its progress. */
+  @Override
+  public EvolutionaryAlgorithm<DoubleSolution> build() {
+    return DoubleMutationParameter.followProgress(
+        parameterSpace, super.build(), maximumNumberOfEvaluations);
   }
 }

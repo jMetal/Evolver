@@ -1,6 +1,9 @@
 package org.uma.evolver.parameter.catalogue.mutationparameter;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import org.uma.evolver.parameter.ParameterSpace;
 import org.uma.evolver.parameter.catalogue.ProbabilityChecks;
 import org.uma.evolver.parameter.catalogue.RepairDoubleSolutionStrategyParameter;
 import org.uma.jmetal.operator.mutation.MutationOperator;
@@ -8,6 +11,7 @@ import org.uma.jmetal.operator.mutation.impl.*;
 import org.uma.jmetal.solution.doublesolution.DoubleSolution;
 import org.uma.jmetal.util.errorchecking.Check;
 import org.uma.jmetal.util.errorchecking.JMetalException;
+import org.uma.jmetal.util.observable.ObservableEntity;
 
 /**
  * A parameter class for configuring mutation operators specifically designed for double-encoded solutions.
@@ -58,6 +62,9 @@ public class DoubleMutationParameter extends MutationParameter<DoubleSolution> {
   /** List of valid mutation operator names for double solutions. */
   private static final List<String> VALID_MUTATION_NAMES = 
       List.of("polynomial", "linkedPolynomial", "uniform", "nonUniform", "levyFlight", "powerLaw");
+
+  /** The non-uniform mutations created that do not follow the progress of an algorithm yet. */
+  private final List<NonUniformMutation> nonUniformMutations = new ArrayList<>();
 
   /**
    * Constructs a new DoubleMutationParameter with the specified list of mutation operator names.
@@ -208,11 +215,64 @@ public class DoubleMutationParameter extends MutationParameter<DoubleSolution> {
     
     double perturbation = (Double) findConditionalParameter("nonUniformMutationPerturbation").value();
     int maxIterations = (Integer) nonConfigurableSubParameters().get("maxIterations");
-    return new NonUniformMutation(
-        mutationProbability, 
-        perturbation, 
-        maxIterations, 
-        repairStrategy.getRepairDoubleSolutionStrategy());
+    NonUniformMutation mutation =
+        new NonUniformMutation(
+            mutationProbability,
+            perturbation,
+            maxIterations,
+            repairStrategy.getRepairDoubleSolutionStrategy());
+    nonUniformMutations.add(mutation);
+    return mutation;
+  }
+
+  /**
+   * Makes the non-uniform mutation of an algorithm, if it has one, follow the progress of the
+   * algorithm, as its strength decreases with the iterations. It has no effect with the other
+   * mutation operators.
+   *
+   * @param parameterSpace the parameter space from which the algorithm has been built
+   * @param algorithm the algorithm
+   * @param maximumNumberOfEvaluations the evaluation budget of the algorithm
+   * @return the same algorithm
+   */
+  public static <A extends ObservableEntity<Map<String, Object>>> A followProgress(
+      ParameterSpace parameterSpace, A algorithm, int maximumNumberOfEvaluations) {
+    if (parameterSpace.get("mutation") instanceof DoubleMutationParameter mutationParameter) {
+      mutationParameter.updateIterationsWith(algorithm, maximumNumberOfEvaluations);
+    }
+    return algorithm;
+  }
+
+  private void updateIterationsWith(
+      ObservableEntity<Map<String, Object>> algorithm, int maximumNumberOfEvaluations) {
+    List<NonUniformMutation> mutations = List.copyOf(nonUniformMutations);
+    nonUniformMutations.clear();
+    if (!mutations.isEmpty()) {
+      algorithm
+          .observable()
+          .register(
+              (observable, data) -> {
+                int evaluations = (int) data.get("EVALUATIONS");
+                mutations.forEach(
+                    mutation ->
+                        mutation.setCurrentIteration(
+                            currentIteration(
+                                evaluations,
+                                maximumNumberOfEvaluations,
+                                mutation.getMaxIterations())));
+              });
+    }
+  }
+
+  /**
+   * The iteration is the part of the maximum number of iterations that corresponds to the budget
+   * consumed, instead of a number of generations, since the population size can change when the
+   * algorithm is built. The evaluation of the initial population is not an iteration.
+   */
+  static int currentIteration(
+      int evaluations, int maximumNumberOfEvaluations, int maximumNumberOfIterations) {
+    long iteration = (long) maximumNumberOfIterations * evaluations / maximumNumberOfEvaluations - 1;
+    return (int) Math.clamp(iteration, 0L, (long) maximumNumberOfIterations);
   }
   
   /**
