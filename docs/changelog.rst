@@ -11,7 +11,18 @@ All notable changes to Evolver will be documented in this file.
 Changed
 ~~~~~~~
 
-- (nothing yet)
+- The non-uniform mutation follows the progress of the ten algorithms that can use it (``nonUniform``
+  in the parameter spaces of NSGA-II, NSGA-III, MOEA/D, SMS-EMOA, AGE-MOEA, RVEA, RDEMOEA, SSMOEA,
+  PAES and MOPSO). It always stayed in the first iteration, so its strength did not decrease during
+  the run and ``nonUniformMutationPerturbation`` had no effect. The results of the configurations
+  with ``nonUniform`` change, and the trainings of earlier versions explored that option with this
+  error
+- The reference fronts of ZCAT13 (from 2 to 10 objectives) and ZCAT16 (from 3 to 10) are exact: the
+  generator of the authors of ZCAT gives wrong intervals for these problems. Between 12% and 17% of
+  the points of those of ZCAT13 were not Pareto-optimal, and the fronts of both lacked some parts.
+  The values of the indicators computed with the former files, in training and in validation, are
+  not comparable. The fronts with 2, 3, 4 and 6 objectives are those of jMetal, and
+  ``scripts/zcat_reference_fronts.py`` generates the others
 
 3.0 (2026-12-03)
 ----------------
